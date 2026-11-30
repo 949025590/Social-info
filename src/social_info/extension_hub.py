@@ -1,6 +1,8 @@
 import asyncio
 import json
+import logging
 import secrets
+import sys
 import threading
 import uuid
 from pathlib import Path
@@ -10,6 +12,8 @@ from urllib.parse import parse_qs, urlparse
 import websockets
 
 from .core import SocialError
+
+log = logging.getLogger("social-info-extension")
 
 
 class ExtensionHub:
@@ -94,6 +98,22 @@ class ExtensionHub:
             raise SocialError("EXTENSION_UNAVAILABLE", "扩展连接服务尚未启动")
         future = asyncio.run_coroutine_threadsafe(self._call(command, args or {}), self.loop)
         return await asyncio.wrap_future(future)
+
+    def extension_version(self):
+        root = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).parents[2]
+        manifest = json.loads((root / "extension" / "manifest.json").read_text(encoding="utf-8"))
+        return manifest["version"]
+
+    async def ensure_fresh(self):
+        await asyncio.sleep(2)
+        if not self.connection:
+            return
+        try:
+            installed = await self.call("get_version")
+            if installed["version"] != self.extension_version():
+                await self.call("reload")
+        except Exception as exc:
+            log.info("extension version check skipped: %s", exc)
 
     def stop(self):
         if not self.loop:

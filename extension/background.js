@@ -5,11 +5,12 @@ function isXhs(url) {
   return host === "xiaohongshu.com" || host.endsWith(".xiaohongshu.com");
 }
 
-async function targetTab() {
-  const [active] = await chrome.tabs.query({active: true, currentWindow: true});
-  if (active?.url && isXhs(active.url)) return active;
-  const tabs = await chrome.tabs.query({url: "https://*.xiaohongshu.com/*"});
-  if (!tabs.length) throw new Error("请先在小红书标签页中打开目标页面");
+async function targetTab(host) {
+  const pattern = host ? `https://${host}/*` : "https://*.xiaohongshu.com/*";
+  const [active] = await chrome.tabs.query({active: true, currentWindow: true, url: pattern});
+  if (active) return active;
+  const tabs = await chrome.tabs.query({url: pattern});
+  if (!tabs.length) throw new Error(`请先打开目标页面：${host || "小红书"}`);
   return tabs[0];
 }
 
@@ -22,15 +23,51 @@ async function execute(tab, func, args=[]) {
   return result.result;
 }
 
+async function withDebugger(tab, callback) {
+  const target = {tabId: tab.id};
+  try {
+    await chrome.debugger.attach(target, "1.3");
+  } catch (error) {
+    if (!String(error).includes("Another debugger")) throw error;
+    await chrome.debugger.detach(target);
+    await chrome.debugger.attach(target, "1.3");
+  }
+  try {
+    return await callback(target);
+  } finally {
+    await chrome.debugger.detach(target).catch(() => {});
+  }
+}
+
+async function mouseClick(target, {x, y}) {
+  await chrome.debugger.sendCommand(target, "Input.dispatchMouseEvent", {
+    type: "mouseMoved", x, y, button: "none", buttons: 0
+  });
+  await chrome.debugger.sendCommand(target, "Input.dispatchMouseEvent", {
+    type: "mousePressed", x, y, button: "left", buttons: 1, clickCount: 1
+  });
+  await new Promise(resolve => setTimeout(resolve, 80));
+  await chrome.debugger.sendCommand(target, "Input.dispatchMouseEvent", {
+    type: "mouseReleased", x, y, button: "left", buttons: 0, clickCount: 1
+  });
+}
+
 async function handle(command, args) {
+  if (command === "get_version") {
+    return {version: chrome.runtime.getManifest().version};
+  }
+  if (command === "reload") {
+    setTimeout(() => chrome.runtime.reload(), 100);
+    return {reloading: true};
+  }
   if (command === "open") {
     if (!isXhs(args.url)) throw new Error("只允许打开小红书页面");
-    const tabs = await chrome.tabs.query({url: "https://*.xiaohongshu.com/*"});
+    const tabs = await chrome.tabs.query({url: args.host ? `https://${args.host}/*` : "https://*.xiaohongshu.com/*"});
     if (tabs.length) await chrome.tabs.update(tabs[0].id, {url: args.url, active: true});
     else await chrome.tabs.create({url: args.url, active: true});
     return {url: args.url};
   }
-  const tab = await targetTab();
+  const tab = await targetTab(args.host);
   if (command === "scroll") {
     return execute(tab, (delta) => {
       window.scrollBy({top: delta, behavior: "instant"});
@@ -71,14 +108,48 @@ async function handle(command, args) {
     })), []);
   }
   if (command === "screenshot") {
-    const target = {tabId: tab.id};
-    await chrome.debugger.attach(target, "1.3");
-    try {
+    return withDebugger(tab, async target => {
       const result = await chrome.debugger.sendCommand(target, "Page.captureScreenshot", {format: "png"});
       return {base64: result.data};
-    } finally {
-      await chrome.debugger.detach(target);
-    }
+    });
+  }
+  if (command === "trusted_search") {
+    return withDebugger(tab, async target => {
+      const point = await execute(tab, placeholder => {
+        const input = [...document.querySelectorAll("input,textarea")]
+          .find(el => (el.placeholder || "").includes(placeholder));
+        if (!input) throw new Error(`页面没有找到输入框：${placeholder}`);
+        input.scrollIntoView({block: "center", behavior: "instant"});
+        input.focus();
+        input.select();
+        const rect = input.getBoundingClientRect();
+        return {x: rect.left + rect.width / 2, y: rect.top + rect.height / 2};
+      }, [args.placeholder]);
+      await mouseClick(target, point);
+      await execute(tab, placeholder => {
+        const input = [...document.querySelectorAll("input,textarea")]
+          .find(el => (el.placeholder || "").includes(placeholder));
+        input.focus();
+        input.select();
+        return true;
+      }, [args.placeholder]);
+      await chrome.debugger.sendCommand(target, "Input.insertText", {text: args.text});
+      await new Promise(resolve => setTimeout(resolve, 200));
+      const inputValue = await execute(tab, placeholder => {
+        const input = [...document.querySelectorAll("input,textarea")]
+          .find(el => (el.placeholder || "").includes(placeholder) && el.getBoundingClientRect().width > 0);
+        return input?.value || "";
+      }, [args.placeholder]);
+      if (args.pressEnter) {
+        for (const type of ["rawKeyDown", "keyUp"]) {
+          await chrome.debugger.sendCommand(target, "Input.dispatchKeyEvent", {
+            type, key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13
+          });
+        }
+      }
+      return {filled: true, text: args.text, input_value: inputValue,
+        pressed_enter: args.pressEnter === true};
+    });
   }
   if (command === "click_text") {
     return execute(tab, (text) => {
@@ -98,10 +169,14 @@ async function handle(command, args) {
         .find(el => (el.placeholder || "").includes(placeholder));
       if (!input) throw new Error(`页面没有找到输入框：${placeholder}`);
       input.focus();
-      const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), "value").set;
-      setter.call(input, text);
-      input.dispatchEvent(new Event("input", {bubbles: true}));
-      input.dispatchEvent(new Event("change", {bubbles: true}));
+      document.execCommand("selectAll");
+      const inserted = document.execCommand("insertText", false, text);
+      if (!inserted) {
+        const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), "value").set;
+        setter.call(input, text);
+        input.dispatchEvent(new InputEvent("input", {bubbles: true, data: text, inputType: "insertText"}));
+        input.dispatchEvent(new Event("change", {bubbles: true}));
+      }
       if (pressEnter) {
         for (const type of ["keydown", "keypress", "keyup"]) {
           input.dispatchEvent(new KeyboardEvent(type, {key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true}));
@@ -126,24 +201,6 @@ async function handle(command, args) {
           }))
         }
       };
-    }, [args.placeholder]);
-  }
-  if (command === "click_near_placeholder") {
-    return execute(tab, (placeholder) => {
-      const input = [...document.querySelectorAll("input,textarea")]
-        .find(el => (el.placeholder || "").includes(placeholder));
-      if (!input) throw new Error(`页面没有找到输入框：${placeholder}`);
-      const form = input.closest("form");
-      if (form) {
-        form.requestSubmit();
-        return {submitted: true, method: "requestSubmit"};
-      }
-      const button = document.evaluate(
-        `//input[contains(@placeholder,'按博主昵称找博主')]/following::button[1]`,
-        document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue;
-      if (!button) throw new Error("输入框旁没有找到搜索按钮");
-      button.click();
-      return {clicked: true, placeholder, button_text: button.innerText || button.getAttribute("aria-label") || ""};
     }, [args.placeholder]);
   }
   if (command === "click") {

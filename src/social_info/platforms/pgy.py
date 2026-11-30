@@ -11,19 +11,22 @@ class PgyAdapter:
         "找博主", "查看更多", "换一批", "下一页", "上一页", "搜索", "查找", "筛选",
         "笔记博主推荐", "直播博主推荐", "平台优选博主", "行业博主推荐", "新锐博主推荐",
         "图文", "视频", "用户", "综合", "确定", "取消", "搜笔记", "搜昵称",
-        "立即选择", "去选择合作品牌",
+        "立即选择", "去选择合作品牌", "暂时忽略",
     }
 
     def __init__(self, hub):
         self.hub = hub
         self.lock = asyncio.Lock()
 
+    async def call(self, command, args=None):
+        return await self.hub.call(command, {**(args or {}), "host": "pgy.xiaohongshu.com"})
+
     async def open(self, url):
         validate_url(url, self.hosts)
-        return await self.hub.call("open", {"url": url})
+        return await self.call("open", {"url": url})
 
     async def read(self, include_html=False):
-        data = await self.hub.call("read", {"includeHtml": include_html})
+        data = await self.call("read", {"includeHtml": include_html})
         if include_html and data.get("html"):
             html = redact_html(sanitize_html(data["html"]))
             data["html"] = html[:30000]
@@ -34,14 +37,14 @@ class PgyAdapter:
     async def click_text(self, text):
         if text not in self.allowed_clicks:
             raise SocialError("ACTION_NOT_ALLOWED", "只允许点击导航、筛选和分页控件")
-        return await self.hub.call("click_text", {"text": text})
+        return await self.call("click_text", {"text": text})
 
     async def search(self, keyword):
         keyword = keyword.strip()
         if not keyword or len(keyword) > 100:
             raise SocialError("INVALID_ARGUMENT", "关键词需为 1-100 个字符")
-        await self.hub.call("click_text", {"text": "搜笔记"})
-        return await self.hub.call("fill", {
+        await self.call("click_text", {"text": "搜笔记"})
+        return await self.call("trusted_search", {
             "placeholder": "按笔记关键词找博主", "text": keyword, "pressEnter": True,
         })
 
@@ -49,26 +52,34 @@ class PgyAdapter:
         nickname = nickname.strip()
         if not nickname or len(nickname) > 100:
             raise SocialError("INVALID_ARGUMENT", "博主昵称需为 1-100 个字符")
-        await self.hub.call("fill", {
-            "placeholder": "按博主昵称找博主", "text": nickname, "pressEnter": False,
+        page = await self.call("read", {})
+        if "暂时忽略" in page.get("text", ""):
+            raise SocialError("NOTICE_BLOCKING", "请先手动关闭页面通知弹窗后重试", "pgy_read", True)
+        result = await self.call("trusted_search", {
+            "placeholder": "按博主昵称", "text": nickname, "pressEnter": True,
         })
-        return await self.hub.call("click_near_placeholder", {"placeholder": "按博主昵称找博主"})
+        await asyncio.sleep(2)
+        page = await self.call("read", {})
+        if nickname not in page.get("text", ""):
+            raise SocialError("SEARCH_NOT_APPLIED", "搜索尚未生效，请查看页面后重试", "pgy_read", True, result)
+        result["verified"] = True
+        return result
 
     async def select_brand(self, brand):
         brand = brand.strip()
         if not brand or len(brand) > 100:
             raise SocialError("INVALID_ARGUMENT", "品牌名称需为 1-100 个字符")
-        await self.hub.call("fill", {
+        await self.call("fill", {
             "placeholder": "支持品牌ID/名称搜索", "text": brand, "pressEnter": False,
         })
-        await self.hub.call("click_text", {"text": brand})
-        return await self.hub.call("click_text", {"text": "确定"})
+        await self.call("click_text", {"text": brand})
+        return await self.call("click_text", {"text": "确定"})
 
     async def inspect_input(self, placeholder):
-        return await self.hub.call("inspect_placeholder", {"placeholder": placeholder})
+        return await self.call("inspect_placeholder", {"placeholder": placeholder})
 
     async def screenshot(self):
-        return await self.hub.call("screenshot")
+        return await self.call("screenshot")
 
     async def close(self):
         return None

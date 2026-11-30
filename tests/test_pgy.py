@@ -11,7 +11,7 @@ class Hub:
 
     async def call(self, command, args=None):
         self.calls.append((command, args))
-        return {"html": "<style>x</style><main>数据</main>"} if command == "read" else {"ok": True}
+        return {"html": "<style>x</style><main>数据</main>", "text": "无脑朱莉fay"} if command == "read" else {"ok": True}
 
 
 def test_pgy_open_and_search():
@@ -25,12 +25,14 @@ def test_pgy_open_and_search():
         result = await adapter.read(include_html=True)
         assert result["html"] == "<main>数据</main>"
         assert hub.calls[0][0] == "open"
+        assert hub.calls[0][1]["host"] == "pgy.xiaohongshu.com"
         assert hub.calls[1][1]["text"] == "搜笔记"
         assert hub.calls[2][1]["text"] == "小猫"
         assert hub.calls[2][1]["pressEnter"] is True
-        assert hub.calls[3][1]["placeholder"] == "按博主昵称找博主"
-        assert hub.calls[3][1]["text"] == "无脑朱莉fay"
-        assert hub.calls[4][0] == "click_near_placeholder"
+        creator_call = next(call for call in hub.calls if call[0] == "trusted_search"
+                            and call[1]["placeholder"] == "按博主昵称")
+        assert creator_call[1]["text"] == "无脑朱莉fay"
+        assert creator_call[1]["pressEnter"] is True
 
     asyncio.run(check())
 

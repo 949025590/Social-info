@@ -71,6 +71,7 @@ class TrayApp:
             pystray.MenuItem("打开控制面板", self.show, default=True),
             pystray.MenuItem("登录小红书", lambda: self.worker(self.login)),
             pystray.MenuItem("打开日志目录", self.open_logs),
+            pystray.MenuItem("重载扩展", lambda: self.worker(self.reload_extension)),
             pystray.MenuItem("检查更新", lambda: webbrowser.open(
                 "https://github.com/949025590/Social-info/releases/latest")),
             pystray.MenuItem("退出", lambda: self.worker(self.exit)),
@@ -166,6 +167,10 @@ class TrayApp:
 
     def show(self):
         self.root.after(0, lambda: (self.root.deiconify(), self.root.lift()))
+
+    def reload_extension(self):
+        self.call("social_extension_reload")
+        self.set_status("扩展已重新加载，正在自动重新连接")
 
     def open_logs(self):
         os.startfile(self.base)

@@ -158,6 +158,13 @@ async def social_screenshot(platform: str = "xiaohongshu") -> Image:
 
 @mcp.tool()
 @safe_tool
+async def social_extension_reload() -> dict[str, Any]:
+    """重载当前扩展文件并自动重新连接，无需手动进入扩展管理页。"""
+    return await extension_hub.call("reload")
+
+
+@mcp.tool()
+@safe_tool
 async def social_extension_status() -> dict[str, Any]:
     """查看本地 Chrome/Edge 扩展连接状态和令牌文件位置。"""
     return {"connected": extension_hub.connection is not None,
@@ -281,7 +288,7 @@ async def pgy_select_brand(brand: str) -> dict[str, Any]:
 
 @mcp.tool()
 @safe_tool
-async def pgy_inspect_input(placeholder: str = "按博主昵称找博主") -> dict[str, Any]:
+async def pgy_inspect_input(placeholder: str = "按博主昵称") -> dict[str, Any]:
     """读取指定输入框附近 HTML，用于兼容页面结构变化。"""
     async with service.use("pgy") as adapter:
         return await adapter.inspect_input(placeholder)
@@ -324,6 +331,7 @@ def main():
         extension_hub.start()
     except Exception:
         log.exception("extension hub failed to start")
+    asyncio.run(extension_hub.ensure_fresh())
     try:
         if args.transport == "http":
             mcp.settings.host = "127.0.0.1"
