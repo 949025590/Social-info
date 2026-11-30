@@ -12,11 +12,11 @@ VSVersionInfo(
       StringTable('080404B0', [
         StringStruct('CompanyName', 'Social Info'),
         StringStruct('FileDescription', 'Social Info'),
-        StringStruct('FileVersion', '0.3.3.0'),
+        StringStruct('FileVersion', '0.3.4.0'),
         StringStruct('InternalName', 'SocialInfo'),
         StringStruct('OriginalFilename', 'SocialInfo.exe'),
         StringStruct('ProductName', 'Social Info'),
-        StringStruct('ProductVersion', '0.3.3.0'),
+        StringStruct('ProductVersion', '0.3.4.0'),
       ])
     ]),
     VarFileInfo([VarStruct('Translation', [2052, 1200])])

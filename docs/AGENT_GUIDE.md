@@ -1,0 +1,41 @@
+# Social Info Agent 调用指南
+
+## 首次连接
+
+1. 调用 `social_platforms` 和 `social_extension_status` 检查平台及扩展连接。
+2. MCP 地址为 `http://127.0.0.1:8765/mcp`，本地服务由 Social Info 托盘程序提供，不要重复启动相同端口的服务。
+3. 蒲公英必须使用真实 Edge/Chrome 扩展。扩展目录通常为 `%LOCALAPPDATA%\Programs\SocialInfo\extension`，令牌文件为 `%LOCALAPPDATA%\SocialInfo\extension-token.txt`。令牌只能用于本机连接，不得上传到外部服务。
+4. 扩展版本不一致时通常会自动重载，也可调用 `social_extension_reload`。不要在未检查状态时连续重启或重载。
+
+## 小红书浏览
+
+使用 `social_search` 搜索，`social_open` 打开，`social_view` 读取正文、文字或 HTML，`social_comments` 读取评论，`social_media` / `social_image` 查看媒体，`social_interact` 滚动、返回、切换图片或控制视频。遇到扫码、验证码或访问限制时交给用户处理，不得绕过。
+
+## 蒲公英搜索
+
+1. 确认用户已在同一浏览器登录蒲公英。
+2. 只有用户指定品牌后才调用 `pgy_select_brand`。
+3. 使用 `pgy_search_creator` 按昵称搜索，再用 `pgy_read` 读取真实结果；不得编造粉丝量、报价或近期数据。
+4. 小红书与蒲公英标签页可同时存在，蒲公英命令必须使用 `pgy_` 工具，不要混用小红书工具操作蒲公英页面。
+
+## 合作选项与添加至已选博主
+
+`pgy_add_selected` 支持合作模式“定制合作/种收联动”、合作类型“图文笔记/视频笔记”和结算类型“一口价”。
+
+默认必须干跑：`confirm=false`。干跑只搜索目标、打开合作弹窗、选择选项、读取价格并点击“取消”，不写入业务数据。
+
+只有用户明确说出“确认添加”并指定博主及合作选项后，才允许 `confirm=true`。真实添加只能点击“添加至已选博主”，随后调用 `pgy_read` 核对已选数量和页面状态。
+
+**任何情况下都禁止点击“立即下单”。** 不得通过专用工具、通用点击、JavaScript、鼠标坐标或其他间接方式触发下单。
+
+`pgy_inspect_cooperation` 只能只读查看合作弹窗，不能用于绕过安全限制。
+
+## 异常处理
+
+- `EXTENSION_NOT_CONNECTED`：检查托盘服务、扩展和本机令牌，不要连续重启。
+- `NOTICE_BLOCKING`：请用户手动点击通知右上角 `×`，不要穿透遮罩或自动点击“已读”。
+- `SEARCH_NOT_APPLIED`：先调用 `pgy_read` 检查页面，再决定是否重试。
+- 结果不确定、元素不唯一或页面结构变化：立即停止，不重复点击，不尝试其他按钮。
+- 部分读取失败：保留已读数据并明确说明不完整，不伪造结果。
+
+完整文档位于安装目录 `docs\USER_GUIDE.md`、`docs\PGY_GUIDE.md` 和 `docs\AGENT_GUIDE.md`。

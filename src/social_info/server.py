@@ -13,6 +13,7 @@ from mcp.server.fastmcp import FastMCP, Image
 
 from .core import SocialError, redact_html, sanitize_html, validate_url
 from .extension_hub import ExtensionHub
+from .guide import GETTING_STARTED, MCP_INSTRUCTIONS
 from .service import SocialService
 
 log_dir = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "SocialInfo" / "logs"
@@ -20,7 +21,7 @@ log_dir.mkdir(parents=True, exist_ok=True)
 logging.basicConfig(filename=log_dir / "mcp.log", level=logging.INFO,
                     format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("social-info")
-mcp = FastMCP("social-info")
+mcp = FastMCP("social-info", instructions=MCP_INSTRUCTIONS)
 extension_hub = ExtensionHub()
 service = SocialService(extension_hub)
 
@@ -44,6 +45,13 @@ def safe_tool(func):
                     "error": {"code": "INTERNAL_ERROR", "message": str(exc),
                               "recovery": "social_view", "retryable": False}}
     return wrapper
+
+
+@mcp.tool()
+@safe_tool
+async def social_getting_started() -> dict[str, Any]:
+    """首次使用或不确定流程时，读取完整中文调用指南和安全边界。"""
+    return {"guide": GETTING_STARTED}
 
 
 @mcp.tool()

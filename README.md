@@ -2,9 +2,9 @@
 
 一个本地、默认只读、可扩展的社交网页浏览 MCP。第一期使用 Python + Playwright 支持小红书，保留平台适配层，后续可增加抖音等平台。
 
-**使用入口：**[下载安装包](https://github.com/949025590/Social-info/releases/latest) · [普通用户操作指南](docs/USER_GUIDE.md) · [蒲公英功能指南](docs/PGY_GUIDE.md) · [真实浏览器扩展验收脚本](scripts/verify_extension.py)
+**使用入口：**[下载安装包](https://github.com/949025590/Social-info/releases/latest) · [普通用户操作指南](docs/USER_GUIDE.md) · [蒲公英功能指南](docs/PGY_GUIDE.md) · [Agent 首次调用指南](docs/AGENT_GUIDE.md) · [真实浏览器扩展验收脚本](scripts/verify_extension.py)
 
-> 当前为 `0.3.3`。提供源码、Windows EXE 和安装包构建；网页结构可能变化，实际可用性以真实账号验收为准。
+> 当前为 `0.3.4`。提供源码、Windows EXE 和安装包构建；网页结构可能变化，实际可用性以真实账号验收为准。
 
 ## 普通用户安装与启动
 
@@ -83,6 +83,7 @@ MCP 使用 `stdio`，不开放网络端口。开发环境客户端配置示例�
 
 | 工具 | 用途 |
 |---|---|
+| `social_getting_started` | 首次调用时读取完整中文指南；初始化 instructions 也包含核心规则 |
 | `social_platforms` | 查看平台及能力 |
 | `social_session_status` | 检查浏览器和登录状态，不启动浏览器 |
 | `social_login_start` / `social_login_finish` | 显式登录、人工验证并切回无头模式 |
