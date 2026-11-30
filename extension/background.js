@@ -80,6 +80,36 @@ async function handle(command, args) {
       await chrome.debugger.detach(target);
     }
   }
+  if (command === "click_text") {
+    return execute(tab, (text) => {
+      const candidates = [...document.querySelectorAll("a,button,[role=button],span,div")]
+        .filter(el => (el.innerText || el.textContent || "").trim() === text && el.offsetParent !== null);
+      if (!candidates.length) throw new Error(`页面没有找到可点击文本：${text}`);
+      const element = candidates[candidates.length - 1];
+      const target = element.closest("a,button,[role=button]") || element;
+      target.scrollIntoView({block: "center"});
+      target.click();
+      return {clicked: true, text};
+    }, [args.text]);
+  }
+  if (command === "fill") {
+    return execute(tab, (placeholder, text, pressEnter) => {
+      const input = [...document.querySelectorAll("input,textarea")]
+        .find(el => (el.placeholder || "").includes(placeholder) && el.offsetParent !== null);
+      if (!input) throw new Error(`页面没有找到输入框：${placeholder}`);
+      input.focus();
+      const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), "value").set;
+      setter.call(input, text);
+      input.dispatchEvent(new Event("input", {bubbles: true}));
+      input.dispatchEvent(new Event("change", {bubbles: true}));
+      if (pressEnter) {
+        for (const type of ["keydown", "keypress", "keyup"]) {
+          input.dispatchEvent(new KeyboardEvent(type, {key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true}));
+        }
+      }
+      return {filled: true, text, pressed_enter: pressEnter};
+    }, [args.placeholder, args.text, args.pressEnter === true]);
+  }
   if (command === "click") {
     return execute(tab, (url) => {
       const path = new URL(url).pathname;
@@ -101,7 +131,10 @@ async function handle(command, args) {
         src: video.currentSrc || video.src || null, poster: video.poster || null,
         duration: video.duration || null, current_time: video.currentTime, paused: video.paused})),
       links: [...document.querySelectorAll("a[href]")].slice(0,100).map((a, index) => ({index,
-        url: a.href, text: (a.innerText || "").trim().slice(0,200)}))
+        url: a.href, text: (a.innerText || "").trim().slice(0,200)})),
+      controls: [...document.querySelectorAll("button,input,textarea,[role=button]")].slice(0,100).map((el, index) => ({index,
+        tag: el.tagName.toLowerCase(), text: (el.innerText || el.value || el.getAttribute("aria-label") || "").trim().slice(0,200),
+        placeholder: el.placeholder || null}))
     }), [args.includeHtml === true]);
   }
   throw new Error("不支持的扩展命令");

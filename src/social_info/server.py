@@ -21,8 +21,8 @@ logging.basicConfig(filename=log_dir / "mcp.log", level=logging.INFO,
                     format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("social-info")
 mcp = FastMCP("social-info")
-service = SocialService()
 extension_hub = ExtensionHub()
+service = SocialService(extension_hub)
 
 
 def safe_tool(func):
@@ -229,6 +229,47 @@ async def social_extension_screenshot() -> Image:
         if "activeTab" in str(exc):
             raise SocialError("SCREENSHOT_PERMISSION_REQUIRED", "请在当前小红书页面点击一次扩展图标后重试") from exc
         raise
+
+
+@mcp.tool()
+@safe_tool
+async def pgy_open(url: str = "https://pgy.xiaohongshu.com/solar/pre-trade/note/kol") -> dict[str, Any]:
+    """打开蒲公英页面；已登录时可能跳转到工作台首页。"""
+    async with service.use("pgy") as adapter:
+        return await adapter.open(url)
+
+
+@mcp.tool()
+@safe_tool
+async def pgy_read(include_html: bool = False) -> dict[str, Any]:
+    """读取蒲公英当前页面的工作台数据、博主、链接和控件。"""
+    async with service.use("pgy") as adapter:
+        return await adapter.read(include_html)
+
+
+@mcp.tool()
+@safe_tool
+async def pgy_click_text(text: str) -> dict[str, Any]:
+    """点击蒲公英导航、筛选或分页文本，不执行合作或账户操作。"""
+    async with service.use("pgy") as adapter:
+        return await adapter.click_text(text)
+
+
+@mcp.tool()
+@safe_tool
+async def pgy_search(keyword: str) -> dict[str, Any]:
+    """在蒲公英笔记关键词输入框中搜索。"""
+    async with service.use("pgy") as adapter:
+        return await adapter.search(keyword)
+
+
+@mcp.tool()
+@safe_tool
+async def pgy_screenshot() -> Image:
+    """截取真实浏览器中的蒲公英页面。"""
+    async with service.use("pgy") as adapter:
+        data = await adapter.screenshot()
+        return Image(data=base64.b64decode(data["base64"]), format="png")
 
 
 @mcp.tool()

@@ -19,7 +19,8 @@ a = Analysis(
 pyz = PYZ(a.pure)
 exe = EXE(
     pyz, a.scripts, [], exclude_binaries=True, name="SocialInfo",
-    console=False, icon="assets/icon.ico", disable_windowed_traceback=False,
+    console=False, icon="assets/icon.ico", version="packaging/version.txt",
+    disable_windowed_traceback=False,
 )
 coll = COLLECT(
     exe, a.binaries, a.datas, strip=False, upx=False, name="SocialInfo",

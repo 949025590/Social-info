@@ -17,6 +17,25 @@ from mcp.client.streamable_http import streamable_http_client
 from .icon import social_icon
 
 URL = "http://127.0.0.1:8765/mcp"
+SHUTDOWN_EVENT = "Local\\SocialInfoTrayShutdown"
+
+
+def request_shutdown():
+    kernel32 = ctypes.windll.kernel32
+    handle = kernel32.OpenEventW(0x00100002, False, SHUTDOWN_EVENT)
+    if handle:
+        kernel32.SetEvent(handle)
+        kernel32.CloseHandle(handle)
+
+
+def start_shutdown_listener(app):
+    def wait():
+        handle = ctypes.windll.kernel32.CreateEventW(None, False, False, SHUTDOWN_EVENT)
+        if handle:
+            ctypes.windll.kernel32.WaitForSingleObject(handle, 0xFFFFFFFF)
+            ctypes.windll.kernel32.CloseHandle(handle)
+            app.root.after(0, lambda: app.worker(app.exit))
+    threading.Thread(target=wait, daemon=True).start()
 
 
 class TrayApp:
@@ -52,6 +71,8 @@ class TrayApp:
             pystray.MenuItem("打开控制面板", self.show, default=True),
             pystray.MenuItem("登录小红书", lambda: self.worker(self.login)),
             pystray.MenuItem("打开日志目录", self.open_logs),
+            pystray.MenuItem("检查更新", lambda: webbrowser.open(
+                "https://github.com/949025590/Social-info/releases/latest")),
             pystray.MenuItem("退出", lambda: self.worker(self.exit)),
         ))
 
@@ -178,4 +199,6 @@ def main():
     if ctypes.windll.kernel32.GetLastError() == 183:
         messagebox.showinfo("Social Info", "程序已经在后台运行，请查看系统托盘。")
         return
-    TrayApp().run()
+    app = TrayApp()
+    start_shutdown_listener(app)
+    app.run()
