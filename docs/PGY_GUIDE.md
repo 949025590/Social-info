@@ -26,6 +26,9 @@ https://pgy.xiaohongshu.com/solar/pre-trade/note/kol
 | `pgy_read` | 读取工作台、推荐博主、页面文字、链接和控件 |
 | `pgy_click_text` | 点击允许的导航、筛选和分页文本 |
 | `pgy_search` | 在“按笔记关键词搜”输入框中搜索 |
+| `pgy_search_creator` | 按博主昵称搜索并点击实际搜索按钮 |
+| `pgy_select_brand` | 按用户指定名称选择合作品牌并确定 |
+| `pgy_inspect_input` | 读取输入框和按钮的轻量属性，辅助兼容页面变化 |
 | `pgy_screenshot` | 截取当前蒲公英页面 |
 
 如果博主列表显示“推荐 0 位博主”或“请先选择合作品牌”，需要先在蒲公英页面中手动选择合作品牌。该选择属于账号业务配置，程序不会代为创建或修改。
@@ -36,6 +39,7 @@ https://pgy.xiaohongshu.com/solar/pre-trade/note/kol
 - “在蒲公英搜索小猫，读取搜索结果。”
 - “查看推荐博主的粉丝量、报价和优势指标。”
 - “翻到下一页，读取本页博主信息。”
+- “选择 SANA莎娜，搜索无脑朱利fay，读取该博主的信息。”
 
 ## 安全边界
 

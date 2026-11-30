@@ -21,13 +21,26 @@ def test_pgy_open_and_search():
     async def check():
         await adapter.open("https://pgy.xiaohongshu.com/solar/pre-trade/note/kol")
         await adapter.search("小猫")
+        await adapter.search_creator("无脑朱莉fay")
         result = await adapter.read(include_html=True)
         assert result["html"] == "<main>数据</main>"
         assert hub.calls[0][0] == "open"
-        assert hub.calls[1][1]["text"] == "小猫"
-        assert hub.calls[1][1]["pressEnter"] is True
+        assert hub.calls[1][1]["text"] == "搜笔记"
+        assert hub.calls[2][1]["text"] == "小猫"
+        assert hub.calls[2][1]["pressEnter"] is True
+        assert hub.calls[3][1]["placeholder"] == "按博主昵称找博主"
+        assert hub.calls[3][1]["text"] == "无脑朱莉fay"
+        assert hub.calls[4][0] == "click_near_placeholder"
 
     asyncio.run(check())
+
+
+def test_pgy_select_brand():
+    hub = Hub()
+    asyncio.run(PgyAdapter(hub).select_brand("SANA莎娜"))
+    assert hub.calls[0][1]["text"] == "SANA莎娜"
+    assert hub.calls[1][1]["text"] == "SANA莎娜"
+    assert hub.calls[2][1]["text"] == "确定"
 
 
 def test_pgy_close():

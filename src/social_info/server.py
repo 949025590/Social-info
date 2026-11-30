@@ -265,6 +265,30 @@ async def pgy_search(keyword: str) -> dict[str, Any]:
 
 @mcp.tool()
 @safe_tool
+async def pgy_search_creator(nickname: str) -> dict[str, Any]:
+    """在蒲公英按博主昵称搜索。"""
+    async with service.use("pgy") as adapter:
+        return await adapter.search_creator(nickname)
+
+
+@mcp.tool()
+@safe_tool
+async def pgy_select_brand(brand: str) -> dict[str, Any]:
+    """在用户明确指定品牌后，填写品牌名并点击匹配项和确定。"""
+    async with service.use("pgy") as adapter:
+        return await adapter.select_brand(brand)
+
+
+@mcp.tool()
+@safe_tool
+async def pgy_inspect_input(placeholder: str = "按博主昵称找博主") -> dict[str, Any]:
+    """读取指定输入框附近 HTML，用于兼容页面结构变化。"""
+    async with service.use("pgy") as adapter:
+        return await adapter.inspect_input(placeholder)
+
+
+@mcp.tool()
+@safe_tool
 async def pgy_screenshot() -> Image:
     """截取真实浏览器中的蒲公英页面。"""
     async with service.use("pgy") as adapter:

@@ -95,7 +95,7 @@ async function handle(command, args) {
   if (command === "fill") {
     return execute(tab, (placeholder, text, pressEnter) => {
       const input = [...document.querySelectorAll("input,textarea")]
-        .find(el => (el.placeholder || "").includes(placeholder) && el.offsetParent !== null);
+        .find(el => (el.placeholder || "").includes(placeholder));
       if (!input) throw new Error(`页面没有找到输入框：${placeholder}`);
       input.focus();
       const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), "value").set;
@@ -109,6 +109,42 @@ async function handle(command, args) {
       }
       return {filled: true, text, pressed_enter: pressEnter};
     }, [args.placeholder, args.text, args.pressEnter === true]);
+  }
+  if (command === "inspect_placeholder") {
+    return execute(tab, (placeholder) => {
+      const input = [...document.querySelectorAll("input,textarea")]
+        .find(el => (el.placeholder || "").includes(placeholder));
+      if (!input) throw new Error(`页面没有找到输入框：${placeholder}`);
+      return {
+        input: {tag: input.tagName, id: input.id, className: input.className},
+        parent: {
+          tag: input.parentElement.tagName,
+          className: input.parentElement.className,
+          children: [...input.parentElement.children].map(el => ({
+            tag: el.tagName, className: el.className,
+            text: (el.innerText || el.getAttribute("aria-label") || "").slice(0, 100)
+          }))
+        }
+      };
+    }, [args.placeholder]);
+  }
+  if (command === "click_near_placeholder") {
+    return execute(tab, (placeholder) => {
+      const input = [...document.querySelectorAll("input,textarea")]
+        .find(el => (el.placeholder || "").includes(placeholder));
+      if (!input) throw new Error(`页面没有找到输入框：${placeholder}`);
+      const form = input.closest("form");
+      if (form) {
+        form.requestSubmit();
+        return {submitted: true, method: "requestSubmit"};
+      }
+      const button = document.evaluate(
+        `//input[contains(@placeholder,'按博主昵称找博主')]/following::button[1]`,
+        document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue;
+      if (!button) throw new Error("输入框旁没有找到搜索按钮");
+      button.click();
+      return {clicked: true, placeholder, button_text: button.innerText || button.getAttribute("aria-label") || ""};
+    }, [args.placeholder]);
   }
   if (command === "click") {
     return execute(tab, (url) => {

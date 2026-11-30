@@ -1,7 +1,7 @@
 VSVersionInfo(
   ffi=FixedFileInfo(
-    filevers=(0, 2, 0, 0),
-    prodvers=(0, 2, 0, 0),
+    filevers=(0, 2, 8, 0),
+    prodvers=(0, 2, 8, 0),
     mask=0x3f,
     flags=0x0,
     OS=0x40004,
@@ -12,11 +12,11 @@ VSVersionInfo(
       StringTable('080404B0', [
         StringStruct('CompanyName', 'Social Info'),
         StringStruct('FileDescription', 'Social Info'),
-        StringStruct('FileVersion', '0.2.0.0'),
+        StringStruct('FileVersion', '0.2.8.0'),
         StringStruct('InternalName', 'SocialInfo'),
         StringStruct('OriginalFilename', 'SocialInfo.exe'),
         StringStruct('ProductName', 'Social Info'),
-        StringStruct('ProductVersion', '0.2.0.0'),
+        StringStruct('ProductVersion', '0.2.8.0'),
       ])
     ]),
     VarFileInfo([VarStruct('Translation', [2052, 1200])])

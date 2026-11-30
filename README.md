@@ -4,7 +4,7 @@
 
 **使用入口：**[下载安装包](https://github.com/949025590/Social-info/releases/latest) · [普通用户操作指南](docs/USER_GUIDE.md) · [蒲公英功能指南](docs/PGY_GUIDE.md) · [真实浏览器扩展验收脚本](scripts/verify_extension.py)
 
-> 当前为 `0.2.0`。提供源码、Windows EXE 和安装包构建；网页结构可能变化，实际可用性以真实账号验收为准。
+> 当前为 `0.2.8`。提供源码、Windows EXE 和安装包构建；网页结构可能变化，实际可用性以真实账号验收为准。
 
 ## 普通用户安装与启动
 
