@@ -1,11 +1,11 @@
 [Setup]
 AppId={{8A3F57B8-16E6-4C1D-9A1B-949025590001}
 AppName=Social Info
-AppVersion=0.3.2
+AppVersion=0.3.3
 AppPublisher=Social Info
 AppPublisherURL=https://github.com/949025590/Social-info
-VersionInfoVersion=0.3.2.0
-VersionInfoProductVersion=0.3.2.0
+VersionInfoVersion=0.3.3.0
+VersionInfoProductVersion=0.3.3.0
 VersionInfoDescription=Social Info Installer
 VersionInfoCompany=Social Info
 VersionInfoProductName=Social Info

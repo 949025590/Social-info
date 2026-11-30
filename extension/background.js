@@ -151,6 +151,73 @@ async function handle(command, args) {
         pressed_enter: args.pressEnter === true};
     });
   }
+  if (command === "inspect_cooperation") {
+    return execute(tab, () => {
+      const modals = [...document.querySelectorAll(".d-modal,[role=dialog]")]
+        .filter(el => el.getBoundingClientRect().width > 0 && (el.innerText || "").includes("添加至已选博主"));
+      if (modals.length !== 1) throw new Error("合作弹窗不存在或不唯一");
+      return {text: modals[0].innerText, html: modals[0].outerHTML.slice(0, 40000)};
+    }, []);
+  }
+  if (command === "cooperation") {
+    return execute(tab, async (nickname, mode, contentType, settlement, confirm) => {
+      const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+      const visible = el => el && el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0;
+      const text = el => (el?.innerText || el?.textContent || "").trim();
+      const rows = [...document.querySelectorAll("tr,[role=row]")]
+        .filter(el => visible(el) && text(el).includes(nickname));
+      if (rows.length !== 1) throw new Error("目标博主行不存在或不唯一，请重新搜索");
+      const open = [...rows[0].querySelectorAll("button,[role=button]")]
+        .filter(el => visible(el) && text(el) === "添加合作");
+      if (open.length !== 1) throw new Error("目标博主的添加合作按钮不存在或不唯一");
+      open[0].click();
+      await pause(600);
+      const modals = [...document.querySelectorAll(".d-modal,[role=dialog]")]
+        .filter(el => visible(el) && text(el).includes("添加合作") && text(el).includes("添加至已选博主"));
+      if (modals.length !== 1) throw new Error("合作弹窗不存在或不唯一，已停止操作");
+      const modal = modals[0];
+      const danger = [...modal.querySelectorAll("button,[role=button]")]
+        .filter(el => text(el) === "立即下单");
+      if (danger.length !== 1) throw new Error("无法确认下单按钮隔离，已停止操作");
+      const choose = async (group, value) => {
+        const labels = [...modal.querySelectorAll("span,div")]
+          .filter(el => el.children.length === 0 && text(el) === group);
+        if (labels.length !== 1) throw new Error(`无法确认选项分组：${group}`);
+        const candidates = [...labels[0].parentElement.querySelectorAll(".d-radio,[role=radio]")]
+          .filter(el => visible(el) && text(el) === value);
+        if (candidates.length !== 1) throw new Error(`无法选择唯一选项：${group}/${value}`);
+        const option = candidates[0];
+        option.click();
+        await pause(120);
+        const input = option.querySelector("input[type=radio]");
+        if (input ? !input.checked : option.getAttribute("aria-checked") !== "true" &&
+            !String(option.className).includes("checked")) {
+          throw new Error(`选项未能确认：${group}/${value}`);
+        }
+        return value;
+      };
+      const selected = {
+        mode: await choose("合作模式", mode),
+        content_type: await choose("合作类型", contentType),
+        settlement: await choose("结算类型", settlement)
+      };
+      const preview = text(modal);
+      if (!confirm) {
+        const cancel = [...modal.querySelectorAll("button,[role=button]")]
+          .filter(el => visible(el) && text(el) === "取消");
+        if (cancel.length !== 1) throw new Error("干跑模式无法确认取消按钮，已停止操作");
+        cancel[0].click();
+        return {dry_run: true, nickname, selected, preview, order_clicked: false};
+      }
+      const add = [...modal.querySelectorAll("button,[role=button]")]
+        .filter(el => visible(el) && text(el) === "添加至已选博主");
+      if (add.length !== 1 || add[0] === danger[0]) throw new Error("无法隔离添加与下单按钮，已停止操作");
+      add[0].click();
+      await pause(1200);
+      if (visible(modal)) throw new Error("添加结果不确定，请查看页面，禁止重复点击");
+      return {added: true, nickname, selected, order_clicked: false};
+    }, [args.nickname, args.mode, args.contentType, args.settlement, args.confirm === true]);
+  }
   if (command === "click_text") {
     return execute(tab, (text) => {
       const candidates = [...document.querySelectorAll("a,button,[role=button],span,div")]

@@ -5,7 +5,7 @@ from ..core import SocialError, redact_html, sanitize_html, validate_url
 
 class PgyAdapter:
     name = "pgy"
-    capabilities = ["open", "read", "click_text", "search", "search_creator", "select_brand", "screenshot"]
+    capabilities = ["open", "read", "click_text", "search", "search_creator", "select_brand", "add_selected", "screenshot"]
     hosts = {"pgy.xiaohongshu.com"}
     allowed_clicks = {
         "找博主", "查看更多", "换一批", "下一页", "上一页", "搜索", "查找", "筛选",
@@ -65,6 +65,23 @@ class PgyAdapter:
         result["verified"] = True
         return result
 
+    async def add_selected(self, nickname, mode, content_type, settlement, confirm=False):
+        options = {
+            "mode": (mode, {"定制合作", "种收联动"}),
+            "contentType": (content_type, {"图文笔记", "视频笔记"}),
+            "settlement": (settlement, {"一口价"}),
+        }
+        for name, (value, allowed) in options.items():
+            if value not in allowed:
+                raise SocialError("INVALID_ARGUMENT", f"{name} 仅支持：{'、'.join(sorted(allowed))}")
+        await self.search_creator(nickname)
+        result = await self.call("cooperation", {
+            "nickname": nickname.strip(), "mode": mode, "contentType": content_type,
+            "settlement": settlement, "confirm": confirm is True,
+        })
+        await asyncio.sleep(1)
+        return result
+
     async def select_brand(self, brand):
         brand = brand.strip()
         if not brand or len(brand) > 100:
@@ -74,6 +91,12 @@ class PgyAdapter:
         })
         await self.call("click_text", {"text": brand})
         return await self.call("click_text", {"text": "确定"})
+
+    async def inspect_cooperation(self):
+        data = await self.call("inspect_cooperation")
+        if data.get("html"):
+            data["html"] = redact_html(sanitize_html(data["html"]))
+        return data
 
     async def inspect_input(self, placeholder):
         return await self.call("inspect_placeholder", {"placeholder": placeholder})

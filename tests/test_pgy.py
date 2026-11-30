@@ -1,4 +1,6 @@
 import asyncio
+from pathlib import Path
+
 import pytest
 
 from social_info.core import SocialError
@@ -37,6 +39,28 @@ def test_pgy_open_and_search():
     asyncio.run(check())
 
 
+def test_pgy_add_selected_requires_explicit_confirm():
+    hub = Hub()
+    adapter = PgyAdapter(hub)
+    asyncio.run(adapter.add_selected("无脑朱莉fay", "定制合作", "图文笔记", "一口价"))
+    call = next(call for call in hub.calls if call[0] == "cooperation")
+    assert call[1]["confirm"] is False
+    assert call[1]["contentType"] == "图文笔记"
+
+    asyncio.run(adapter.add_selected("无脑朱莉fay", "种收联动", "视频笔记", "一口价", confirm=True))
+    assert hub.calls[-1][1]["confirm"] is True
+    with pytest.raises(SocialError):
+        asyncio.run(adapter.add_selected("无脑朱莉fay", "立即下单", "图文笔记", "一口价", confirm=True))
+
+
+def test_order_button_is_never_clicked():
+    source = Path("extension/background.js").read_text(encoding="utf-8")
+    assert 'text(el) === "添加至已选博主"' in source
+    assert 'text(el) === "立即下单"' in source
+    assert "danger[0].click" not in source
+    assert "order_clicked: false" in source
+
+
 def test_pgy_select_brand():
     hub = Hub()
     asyncio.run(PgyAdapter(hub).select_brand("SANA莎娜"))
@@ -54,5 +78,6 @@ def test_pgy_rejects_external_url_and_unsafe_click():
     with pytest.raises(SocialError):
         asyncio.run(adapter.open("https://example.com"))
     with pytest.raises(SocialError):
-        asyncio.run(adapter.click_text("发起合作")
-        )
+        asyncio.run(adapter.click_text("发起合作"))
+    with pytest.raises(SocialError):
+        asyncio.run(adapter.click_text("立即下单"))

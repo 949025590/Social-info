@@ -280,10 +280,27 @@ async def pgy_search_creator(nickname: str) -> dict[str, Any]:
 
 @mcp.tool()
 @safe_tool
+async def pgy_add_selected(nickname: str, mode: str = "定制合作", content_type: str = "图文笔记",
+                           settlement: str = "一口价", confirm: bool = False) -> dict[str, Any]:
+    """预览合作选项；仅 confirm=true 时添加至已选博主，绝不下单。"""
+    async with service.use("pgy") as adapter:
+        return await adapter.add_selected(nickname, mode, content_type, settlement, confirm)
+
+
+@mcp.tool()
+@safe_tool
 async def pgy_select_brand(brand: str) -> dict[str, Any]:
     """在用户明确指定品牌后，填写品牌名并点击匹配项和确定。"""
     async with service.use("pgy") as adapter:
         return await adapter.select_brand(brand)
+
+
+@mcp.tool()
+@safe_tool
+async def pgy_inspect_cooperation() -> dict[str, Any]:
+    """只读查看当前合作弹窗文字与清理后 HTML，不点击任何按钮。"""
+    async with service.use("pgy") as adapter:
+        return await adapter.inspect_cooperation()
 
 
 @mcp.tool()
