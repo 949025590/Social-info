@@ -4,6 +4,8 @@ Social Info 0.2.0 将蒲公英作为独立平台 `pgy` 接入，与原来的小�
 
 Agent 首次连接时应先调用 `social_getting_started`，或阅读 [Agent 调用指南](AGENT_GUIDE.md)。MCP 初始化 `instructions` 也包含确认添加与禁止下单的核心规则。
 
+完整结构化采集、连续翻页、图表、批量断点和 JSON/CSV 导出见 [信息采集与分析指南](PGY_DATA_GUIDE.md)。
+
 ## 打开蒲公英
 
 先在真实浏览器中登录 [蒲公英](https://pgy.xiaohongshu.com)，然后对 Agent 说：

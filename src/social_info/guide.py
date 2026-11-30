@@ -1,6 +1,7 @@
 MCP_INSTRUCTIONS = (
     "首次使用或不确定调用顺序时，先调用 social_getting_started 读取完整中文指南。"
-    "默认只读。蒲公英先检查扩展，再按用户指定品牌选择品牌、搜索博主并读取实际结果。"
+    "默认只读。信息分析优先使用 pgy_collect 获取结构化数据及原始分区，避免遗漏字段。"
+    "蒲公英先检查扩展，再按用户指定品牌选择品牌、搜索博主并读取实际结果。"
     "pgy_add_selected 默认 confirm=false，只预览并取消；只有用户明确确认添加后才允许 confirm=true。"
     "任何情况下都禁止点击或间接触发“立即下单”。结果不确定、元素不唯一或页面结构变化时停止，不重复点击。"
 )
@@ -24,6 +25,17 @@ GETTING_STARTED = """# Social Info Agent 调用指南
 2. 只有用户指定品牌后才调用 `pgy_select_brand`。
 3. 使用 `pgy_search_creator` 按昵称搜索，再用 `pgy_read` 读取真实结果；不得编造粉丝量、报价或近期数据。
 4. 小红书与蒲公英标签页可同时存在，蒲公英命令必须使用 `pgy_` 工具，不要混用小红书工具操作蒲公英页面。
+
+## 完整信息采集与分析
+
+- `pgy_collect` 支持 `profile`、`notes`、`fans`、`dashboard`、`creators`、`live_list`、`selected_list`、`charts`、`pagination` 和 `navigation`，同时返回结构化字段与原始分区，缺失值不得编造。
+- 使用 `pgy_open_creator` 打开笔记博主详情，`pgy_open_live_creator` 打开直播广场当前页的博主，`pgy_switch_tab` 切换只读页签，`pgy_filter` 选择筛选项。
+- `pgy_scroll`、`pgy_page` 和 `pgy_collect_pages` 用于加载与连续采集，后者对 `creators/live_list` 去重并记录页码。
+- `pgy_chart_hover` 只返回悬停后新增的提示；`partial=true` 表示网站未暴露数值，不得根据图片猜数。
+- `pgy_export` 将当前数据保存为本机 JSON/CSV，`pgy_batch_collect` 每次采集 1-20 位博主并逐人保存断点，`resume=true` 可恢复。
+- `pgy_read(include_html=true)` 使用 `next_cursor` 分块读取完整清理后 HTML。
+- `pgy_open_note` 若无法直接打开原笔记，会返回 `open_mode=search` 并按完整标题搜索；不得把它说成已打开原笔记。
+- 首页使用 `pgy_navigate(target=home)` 后采集 `dashboard`。工作台顶部入口或直播详情若返回 `OUTCOME_UNKNOWN`，应报告网站兼容限制，不能宣称已打开。
 
 ## 合作选项与添加至已选博主
 

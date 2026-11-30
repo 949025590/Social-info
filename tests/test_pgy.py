@@ -61,6 +61,19 @@ def test_order_button_is_never_clicked():
     assert "order_clicked: false" in source
 
 
+def test_pgy_collect_and_export(tmp_path):
+    hub = Hub()
+    hub.base = tmp_path
+    adapter = PgyAdapter(hub)
+    assert asyncio.run(adapter.collect("fans"))["ok"] is True
+    result = asyncio.run(adapter.export("fans", "json"))
+    assert (tmp_path / "exports" / Path(result["path"]).name).exists()
+    result = asyncio.run(adapter.export("notes", "csv"))
+    assert (tmp_path / "exports" / Path(result["path"]).name).exists()
+    with pytest.raises(SocialError):
+        asyncio.run(adapter.collect("unknown"))
+
+
 def test_pgy_select_brand():
     hub = Hub()
     asyncio.run(PgyAdapter(hub).select_brand("SANA莎娜"))

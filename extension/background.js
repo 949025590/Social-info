@@ -1,3 +1,5 @@
+importScripts("pgy.js");
+
 let socket = null;
 
 function isXhs(url) {
@@ -68,6 +70,7 @@ async function handle(command, args) {
     return {url: args.url};
   }
   const tab = await targetTab(args.host);
+  if (command.startsWith("pgy_")) return pgyHandle(command, args, tab, execute);
   if (command === "scroll") {
     return execute(tab, (delta) => {
       window.scrollBy({top: delta, behavior: "instant"});

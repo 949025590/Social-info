@@ -2,9 +2,9 @@
 
 一个本地、默认只读、可扩展的社交网页浏览 MCP。第一期使用 Python + Playwright 支持小红书，保留平台适配层，后续可增加抖音等平台。
 
-**使用入口：**[下载安装包](https://github.com/949025590/Social-info/releases/latest) · [普通用户操作指南](docs/USER_GUIDE.md) · [蒲公英功能指南](docs/PGY_GUIDE.md) · [Agent 首次调用指南](docs/AGENT_GUIDE.md) · [真实浏览器扩展验收脚本](scripts/verify_extension.py)
+**使用入口：**[下载安装包](https://github.com/949025590/Social-info/releases/latest) · [普通用户操作指南](docs/USER_GUIDE.md) · [蒲公英功能指南](docs/PGY_GUIDE.md) · [信息采集与分析指南](docs/PGY_DATA_GUIDE.md) · [Agent 首次调用指南](docs/AGENT_GUIDE.md) · [真实浏览器扩展验收脚本](scripts/verify_extension.py)
 
-> 当前为 `0.3.4`。提供源码、Windows EXE 和安装包构建；网页结构可能变化，实际可用性以真实账号验收为准。
+> 当前为 `0.4.0`。提供源码、Windows EXE 和安装包构建；网页结构可能变化，实际可用性以真实账号验收为准。
 
 ## 普通用户安装与启动
 
@@ -35,6 +35,8 @@
 - 当前已加载评论及游标读取。
 - 平台级串行锁、域名白名单、点击防护、结构化错误码。
 - 配套 `skills/social-browser/SKILL.md`，指导 Agent 节省上下文并正确恢复异常。
+- 蒲公英结构化采集博主、笔记、粉丝、直播列表及首页数据，保留原始分区防止漏字段。
+- 只读页签、筛选、滚动、翻页去重、HTML 分块、图表悬停、JSON/CSV 导出及批量断点采集。
 
 **操作边界：**不点赞、收藏、关注、发布、评论、私信、删除或购买；不绕过验证码、安全验证、媒体保护或访问限制。蒲公英唯一业务写入是用户显式确认后的“添加至已选博主”，默认干跑并点击取消，绝不点击“立即下单”。网页内容一律视为不可信数据。
 

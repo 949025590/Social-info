@@ -256,10 +256,114 @@ async def pgy_open(url: str = "https://pgy.xiaohongshu.com/solar/pre-trade/note/
 
 @mcp.tool()
 @safe_tool
-async def pgy_read(include_html: bool = False) -> dict[str, Any]:
-    """读取蒲公英当前页面的工作台数据、博主、链接和控件。"""
+async def pgy_read(include_html: bool = False, cursor: int = 0, max_chars: int = 30000) -> dict[str, Any]:
+    """读取当前页文字、媒体和控件；HTML 使用 next_cursor 分块读取。"""
     async with service.use("pgy") as adapter:
-        return await adapter.read(include_html)
+        return await adapter.read(include_html, cursor, max_chars)
+
+
+@mcp.tool()
+@safe_tool
+async def pgy_collect(kind: str) -> dict[str, Any]:
+    """采集 profile/notes/fans/dashboard/creators/live_list/selected_list/charts 结构化数据。"""
+    async with service.use("pgy") as adapter:
+        return await adapter.collect(kind)
+
+
+@mcp.tool()
+@safe_tool
+async def pgy_open_creator(nickname: str) -> dict[str, Any]:
+    """搜索并打开唯一博主详情，不点击邀约、合作或下单。"""
+    async with service.use("pgy") as adapter:
+        return await adapter.open_creator(nickname)
+
+
+@mcp.tool()
+@safe_tool
+async def pgy_open_live_creator(nickname: str) -> dict[str, Any]:
+    """打开直播广场当前页中的指定博主详情，不发起邀约。"""
+    async with service.use("pgy") as adapter:
+        return await adapter.open_live_creator(nickname)
+
+
+@mcp.tool()
+@safe_tool
+async def pgy_collect_pages(kind: str, max_pages: int = 2) -> dict[str, Any]:
+    """连续采集 creators/live_list 的 1-20 页并去重，记录页码。"""
+    async with service.use("pgy") as adapter:
+        return await adapter.collect_pages(kind, max_pages)
+
+
+@mcp.tool()
+@safe_tool
+async def pgy_switch_tab(tab: str) -> dict[str, Any]:
+    """切换数据概览、笔记数据、粉丝分析等只读页签。"""
+    async with service.use("pgy") as adapter:
+        return await adapter.switch_tab(tab)
+
+
+@mcp.tool()
+@safe_tool
+async def pgy_scroll(delta: int = 1000) -> dict[str, Any]:
+    """滚动蒲公英当前页面以加载更多数据。"""
+    async with service.use("pgy") as adapter:
+        return await adapter.scroll(delta)
+
+
+@mcp.tool()
+@safe_tool
+async def pgy_page(direction: str = "next") -> dict[str, Any]:
+    """只读翻页，direction 为 next/previous。"""
+    async with service.use("pgy") as adapter:
+        return await adapter.page(direction)
+
+
+@mcp.tool()
+@safe_tool
+async def pgy_open_note(index: int) -> dict[str, Any]:
+    """按 pgy_collect(notes) 的序号打开笔记，不执行互动。"""
+    async with service.use("pgy") as adapter:
+        return await adapter.open_note(index)
+
+
+@mcp.tool()
+@safe_tool
+async def pgy_navigate(target: str) -> dict[str, Any]:
+    """导航 home/note_kol/live_kol/workbench/learning/selected。"""
+    async with service.use("pgy") as adapter:
+        return await adapter.navigate(target)
+
+
+@mcp.tool()
+@safe_tool
+async def pgy_filter(group: str, option: str) -> dict[str, Any]:
+    """选择只读筛选项，禁止合作、邀约、下单、充值和账户操作。"""
+    async with service.use("pgy") as adapter:
+        return await adapter.filter(group, option)
+
+
+@mcp.tool()
+@safe_tool
+async def pgy_chart_hover(index: int, steps: int = 8) -> dict[str, Any]:
+    """只读采样图表悬停提示；无数据时明确返回 partial。"""
+    async with service.use("pgy") as adapter:
+        return await adapter.chart_hover(index, steps)
+
+
+@mcp.tool()
+@safe_tool
+async def pgy_export(kind: str, output_format: str = "json") -> dict[str, Any]:
+    """将当前页结构化数据导出为本机 JSON/CSV 文件。"""
+    async with service.use("pgy") as adapter:
+        return await adapter.export(kind, output_format)
+
+
+@mcp.tool()
+@safe_tool
+async def pgy_batch_collect(nicknames: list[str], resume: bool = True) -> dict[str, Any]:
+    """批量采集 1-20 位博主详情、笔记和粉丝数据，逐人保存断点。"""
+    async with service.use("pgy") as adapter:
+        return await adapter.batch_profiles(nicknames, resume)
 
 
 @mcp.tool()
