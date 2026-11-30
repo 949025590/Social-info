@@ -5,7 +5,7 @@
 ## 1. 下载和安装
 
 1. 打开 [GitHub Releases](https://github.com/949025590/Social-info/releases/latest)。
-2. 下载 `SocialInfo-Setup.exe`。
+2. 下载 `SocialInfo-Setup-0.4.0.exe`。
 3. 双击安装包，按提示完成安装。默认只安装到当前 Windows 用户，不需要管理员权限。
 4. 建议保留桌面快捷方式；需要时可选“开机自动启动”。
 
@@ -118,7 +118,7 @@ Agent 只能读取和浏览，不应点赞、关注、发布、评论、私信�
 
 ## 8. 更新程序
 
-- 从 Releases 下载新版 `SocialInfo-Setup.exe` 并直接运行，不需要先卸载旧版本。
+- 从 Releases 下载新版 `SocialInfo-Setup-0.4.0.exe` 并直接运行，不需要先卸载旧版本。
 - 安装器会识别同一应用并保留登录配置和令牌。
 - 如果旧程序正在运行，安装器会提示：关闭当前程序并继续更新，或退出安装。
 - 选择继续后，安装器先请求正常退出；超时才会结束旧进程。

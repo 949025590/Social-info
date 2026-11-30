@@ -5,6 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from social_info import __version__
 from social_info.icon import social_icon
 
 ROOT = Path(__file__).parents[1]
@@ -41,7 +42,7 @@ def main():
         print("未安装 Inno Setup；EXE 已生成，安装包需要 ISCC.exe。")
         return
     subprocess.run([iscc, "installer.iss"], cwd=ROOT, check=True)
-    print(f"安装包：{ROOT / 'dist' / 'installer' / 'SocialInfo-Setup.exe'}")
+    print(f"安装包：{ROOT / 'dist' / 'installer' / f'SocialInfo-Setup-{__version__}.exe'}")
 
 
 if __name__ == "__main__":

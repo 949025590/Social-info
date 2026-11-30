@@ -8,7 +8,7 @@
 
 ## 普通用户安装与启动
 
-1. 运行 `SocialInfo-Setup.exe`，无需安装 Python、Conda 或其他运行环境。
+1. 运行 `SocialInfo-Setup-0.4.0.exe`，无需安装 Python、Conda 或其他运行环境。
 2. 安装完成后双击桌面 **Social Info** 图标，程序自动启动本地 MCP 服务。
 3. 在控制面板点击“登录小红书”，扫码后点击“登录完成”。
 4. 关闭控制面板只会隐藏到系统托盘；右键托盘图标可重新打开、查看日志或完全退出。
@@ -173,7 +173,7 @@ python scripts/build_windows.py
 产物位于：
 
 - `dist\SocialInfo\SocialInfo.exe`：免安装程序入口。
-- `dist\installer\SocialInfo-Setup.exe`：单用户安装包，捆绑匹配版本 Chromium。
+- `dist\installer\SocialInfo-Setup-0.4.0.exe`：单用户安装包，捆绑匹配版本 Chromium。
 
 `--no-installer` 可只构建 EXE。构建过程会显式包含 Conda 的 `ffi-8.dll` 等运行库，避免普通电脑出现 DLL 缺失。
 
